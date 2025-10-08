@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docskan Widget - Basic Example</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 32px;
+    }
+
+    .info-box {
+      background: #e7f3ff;
+      border-left: 4px solid #2196f3;
+      padding: 16px;
+      margin: 24px 0;
+      border-radius: 4px;
+    }
+
+    #result {
+      background: #f8f8f8;
+      padding: 16px;
+      border-radius: 8px;
+      margin-top: 24px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .result-entry {
+      margin: 4px 0;
+      color: #666;
+    }
+
+    .result-entry.success {
+      color: #28a745;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📸 Docskan Widget</h1>
+    <p class="subtitle">Basic Example - Auto-initialization with data attributes</p>
+
+    <div class="info-box">
+      <strong>Auto-initialization:</strong>
+      <p>This example uses data attributes for automatic widget initialization.</p>
+      <p>The widget initializes when the page loads without any JavaScript code.</p>
+    </div>
+
+    <!-- Docskan Widget with data attributes -->
+    <div 
+      id="scan-widget" 
+      data-docskan
+      data-theme="light"
+      data-lang="ko"
+      data-auto="false"
+      data-api-url="http://localhost:3000"
+      data-supabase-url="YOUR_SUPABASE_URL"
+      data-supabase-anon-key="YOUR_SUPABASE_ANON_KEY"
+    ></div>
+
+    <div id="result">
+      <strong>Event Log:</strong>
+      <div id="log-entries"></div>
+    </div>
+  </div>
+
+  <!-- Load Widget SDK -->
+  <script src="../dist/docskan-widget.umd.js"></script>
+  
+  <!-- Manual event listeners (optional) -->
+  <script>
+    function addLog(message, type = 'info') {
+      const logEntries = document.getElementById('log-entries');
+      const entry = document.createElement('div');
+      entry.className = `result-entry ${type}`;
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      logEntries.appendChild(entry);
+      logEntries.scrollTop = logEntries.scrollHeight;
+    }
+
+    // Log initialization
+    addLog('Widget initialized from data attributes', 'success');
+  </script>
+</body>
+</html>
+

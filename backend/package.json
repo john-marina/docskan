@@ -1,0 +1,25 @@
+{
+  "name": "@docskan/backend",
+  "version": "1.0.0",
+  "description": "Docskan Backend API",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "tsc",
+    "lint": "eslint . --ext .ts",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.38.0",
+    "nanoid": "^5.0.3",
+    "pdf-lib": "^1.17.1",
+    "sharp": "^0.33.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@vercel/node": "^3.0.0",
+    "typescript": "^5.0.0",
+    "vercel": "^48.2.6"
+  }
+}

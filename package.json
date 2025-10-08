@@ -1,0 +1,38 @@
+{
+  "name": "docskan",
+  "version": "1.0.0",
+  "description": "Desktop과 Mobile을 연결하는 문서 스캔 브릿지 솔루션",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend/widget",
+    "frontend/pwa"
+  ],
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:widget": "cd frontend/widget && npm run dev",
+    "dev:pwa": "cd frontend/pwa && npm run dev",
+    "build:backend": "cd backend && npm run build",
+    "build:widget": "cd frontend/widget && npm run build",
+    "build:pwa": "cd frontend/pwa && npm run build",
+    "build": "npm run build:backend && npm run build:widget && npm run build:pwa",
+    "lint": "eslint . --ext .ts,.tsx",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md}\""
+  },
+  "keywords": [
+    "document-scanning",
+    "qr-code",
+    "mobile-desktop-bridge",
+    "pdf-conversion"
+  ],
+  "author": "Docskan Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.0.0"
+  }
+}
+

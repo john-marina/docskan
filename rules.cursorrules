@@ -1,0 +1,164 @@
+Docskan Development Rules
+🔒 Security Rules
+Authentication & Authorization
+
+모든 API 요청은 반드시 sessionId/UUID 확인
+
+WebSocket 연결 시 API key + sessionId 검증
+
+모바일에서 업로드되는 파일도 반드시 세션 소유자 확인
+
+서버에서만 presigned URL 생성 가능, 클라이언트에서 임의 생성 금지
+
+업로드 완료 후 session 상태 갱신 전 user 확인 필수
+
+Input Validation
+
+모든 파일 업로드는 MIME 타입 확인 (image/png, image/jpeg, PDF)
+
+파일 최대 용량 제한: 15MB (환경변수로 조정 가능)
+
+sessionId, QR 데이터, callback URL 등 모든 입력 값 서버 검증
+
+Mobile PWA에서 촬영된 이미지도 서버에서 확장자/크기 체크
+
+Secrets Management
+
+API keys, S3 credentials 등 절대 하드코딩 금지
+
+모든 시크릿은 환경 변수 관리
+
+WS Secret, AI 모델 API key 등도 서버 전용
+
+클라이언트로 노출되는 key는 minimal (sessionId, QR only)
+
+Error Handling
+
+업로드 실패, session 만료, AI 처리 오류 등 모든 에러는 코드화하여 Desktop/Widget으로 반환
+
+서버 스택 트레이스 절대 노출 금지
+
+WebSocket 이벤트와 REST API에서 일관된 에러 포맷 사용
+
+🏗️ Architecture & Code Quality
+File Structure
+/backend
+  ├─ api/         # REST API
+  ├─ ws/          # WebSocket 서버
+  ├─ models/      # DB 모델
+  └─ index.js
+
+/frontend
+  ├─ widget/      # Desktop Widget SDK
+  └─ pwa/         # Mobile Capture PWA
+
+Coding Standards
+
+Node.js / TypeScript 추천
+
+Functional programming 스타일 우선
+
+WebSocket 이벤트/REST API 통일된 인터페이스 유지
+
+PDF 변환, AI 보정 로직 모듈화
+
+커밋 메시지: Conventional Commits
+
+Testing & QA
+
+E2E 테스트: Desktop → Mobile → Upload → Desktop
+
+Session expiry, oversized file, network failure 테스트 필수
+
+Mobile Capture PWA 브라우저 호환성 확인(iOS/Android)
+
+PDF 합치기, orientation, compression, AI 보정 기능 테스트
+
+📦 File & Document Management
+
+모든 파일은 S3에 presigned URL로 업로드
+
+Upload 완료 후 server DB에 fileUrl 기록
+
+Lifecycle 정책: 임시 파일 24시간 후 삭제
+
+Free: PDF 변환만 수행, Paid: 압축 + AI 보정 후 PDF 생성
+
+이미지 orientation, 크기, DPI 검증
+
+🌐 Frontend Widget / Mobile Capture PWA
+Widget SDK
+
+init(options) → session 생성 + QR 렌더링
+
+onUploadProgress, onUploadComplete callback
+
+Fallback polling 지원
+
+Destroy / cleanup function 제공
+
+외부 페이지 삽입 시 CSS/JS 충돌 방지
+
+Mobile Capture PWA
+
+QR 스캔 → sessionId 확인
+
+사진 촬영, 미리보기, 재촬영 지원
+
+PDF 변환 (Free/Paid 구분)
+
+presigned URL 업로드 → POST /complete 호출
+
+HTTPS 환경 필수
+
+🚀 Deployment & Performance
+
+Backend: HTTPS 필수, Sentry/CloudWatch 로깅
+
+PWA: HTTPS + Service Worker 지원
+
+Widget: CDN 배포, UMD/ESM 빌드
+
+WebSocket 연결 최소 지연 보장
+
+PDF 변환, AI 처리 비동기 수행 → UI blocking 방지
+
+환경별 분리: dev/staging/prod
+
+📝 Documentation
+
+모든 API, WS 이벤트, payload 명세 작성
+
+PDF 변환/압축/AI 처리 모듈 문서화
+
+Widget SDK 사용법 문서 제공
+
+Mobile Capture PWA 설치/사용 가이드 포함
+
+🔄 Git & Version Control
+
+Feature 브랜치 기반 개발
+
+PR 시 코드 리뷰 필수
+
+보안, 에러 처리, i18n 준수 확인
+
+커밋 메시지 일관성 유지
+
+🚨 Critical Reminders
+
+NEVER expose secrets in client
+
+ALWAYS validate sessionId & user ownership
+
+ALWAYS handle WebSocket disconnect/reconnect gracefully
+
+ALWAYS verify file type & size before processing
+
+ALWAYS test PDF generation + AI image processing
+
+ALWAYS monitor WebSocket and API performance
+
+ALWAYS log errors securely without sensitive data
+
+Security, data integrity, and user experience are the top priorities for Docskan. When in doubt, err on the side of caution.

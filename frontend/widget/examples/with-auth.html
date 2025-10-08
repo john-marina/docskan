@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docskan Widget - With Authentication</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 32px;
+    }
+
+    .info-box {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 16px;
+      margin: 24px 0;
+      border-radius: 4px;
+    }
+
+    .auth-section {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 24px 0;
+    }
+
+    .auth-section input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .auth-section button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .auth-section button:hover {
+      background: #5568d3;
+    }
+
+    .user-info {
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      padding: 16px;
+      border-radius: 8px;
+      margin: 16px 0;
+    }
+
+    .user-info strong {
+      color: #155724;
+    }
+
+    #widget-container {
+      margin: 24px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📸 Docskan Widget</h1>
+    <p class="subtitle">With User Authentication</p>
+
+    <div class="info-box">
+      <strong>⚠️ Authentication Example:</strong>
+      <p>This example shows how to use the widget with authenticated users.</p>
+      <p>Authenticated users can access AI enhancement features based on their plan.</p>
+    </div>
+
+    <div class="auth-section">
+      <h3>User Login</h3>
+      <input type="email" id="email" placeholder="Email" value="user@example.com">
+      <input type="password" id="password" placeholder="Password" value="password">
+      <button onclick="handleLogin()">Login</button>
+      <button onclick="handleLogout()" style="background: #6c757d; margin-top: 8px;">Logout</button>
+    </div>
+
+    <div id="user-info" style="display: none;"></div>
+
+    <div id="widget-container"></div>
+  </div>
+
+  <!-- Load Supabase JS (for auth) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- Load Widget SDK -->
+  <script src="../dist/docskan-widget.umd.js"></script>
+  
+  <script>
+    let widget = null;
+    let supabaseClient = null;
+
+    // Initialize Supabase
+    function initSupabase() {
+      supabaseClient = supabase.createClient(
+        'YOUR_SUPABASE_URL',
+        'YOUR_SUPABASE_ANON_KEY'
+      );
+    }
+
+    // Handle login
+    async function handleLogin() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) throw error;
+
+        console.log('Login successful:', data);
+        showUserInfo(data.user);
+        initializeWidget(data.session.access_token);
+      } catch (error) {
+        alert('Login failed: ' + error.message);
+      }
+    }
+
+    // Handle logout
+    async function handleLogout() {
+      try {
+        await supabaseClient.auth.signOut();
+        hideUserInfo();
+        destroyWidget();
+        console.log('Logged out');
+      } catch (error) {
+        alert('Logout failed: ' + error.message);
+      }
+    }
+
+    // Show user info
+    function showUserInfo(user) {
+      const userInfo = document.getElementById('user-info');
+      userInfo.style.display = 'block';
+      userInfo.className = 'user-info';
+      userInfo.innerHTML = `
+        <strong>✓ Logged in as:</strong> ${user.email}<br>
+        <strong>Plan:</strong> Pro (AI Enhancement enabled)
+      `;
+    }
+
+    // Hide user info
+    function hideUserInfo() {
+      document.getElementById('user-info').style.display = 'none';
+    }
+
+    // Initialize widget with auth token
+    function initializeWidget(token) {
+      widget = Docskan.init({
+        containerId: 'widget-container',
+        apiUrl: 'http://localhost:3000',
+        supabaseUrl: 'YOUR_SUPABASE_URL',
+        supabaseAnonKey: 'YOUR_SUPABASE_ANON_KEY',
+        userToken: token,  // Pass auth token
+        enableAI: true,    // Enable AI features
+        theme: 'light',
+        language: 'ko',
+        onUploadComplete: (fileUrl) => {
+          console.log('Upload complete:', fileUrl);
+          alert('Upload completed! File URL: ' + fileUrl);
+        },
+        onError: (error) => {
+          console.error('Widget error:', error);
+        }
+      });
+
+      console.log('Widget initialized with authentication');
+    }
+
+    // Destroy widget
+    function destroyWidget() {
+      if (widget) {
+        widget.destroy();
+        widget = null;
+        document.getElementById('widget-container').innerHTML = '';
+      }
+    }
+
+    // Initialize on load
+    initSupabase();
+
+    // Check if user is already logged in
+    supabaseClient.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        showUserInfo(session.user);
+        initializeWidget(session.access_token);
+      }
+    });
+  </script>
+</body>
+</html>
+

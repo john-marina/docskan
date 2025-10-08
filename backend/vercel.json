@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/**/*.ts",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/$1"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/session-cleaner",
+      "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/workers/pdf-convert-worker",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/workers/ai-enhance-worker",
+      "schedule": "* * * * *"
+    }
+  ],
+  "env": {
+    "SUPABASE_URL": "@supabase-url",
+    "SUPABASE_ANON_KEY": "@supabase-anon-key",
+    "SUPABASE_SERVICE_KEY": "@supabase-service-key",
+    "PADDLE_API_KEY": "@paddle-api-key",
+    "PADDLE_PUBLIC_KEY": "@paddle-public-key",
+    "PADDLE_WEBHOOK_SECRET": "@paddle-webhook-secret",
+    "OPENAI_API_KEY": "@openai-api-key",
+    "CRON_SECRET": "@cron-secret",
+    "WORKER_SECRET": "@worker-secret",
+    "SESSION_TTL": "1800",
+    "MAX_FILE_SIZE": "15728640"
+  }
+}
+
